@@ -1,4 +1,5 @@
-# Changelog
+- 2026-12-01 **1.1.5**
+    - Documentation explains runtime usage, the default application path and the English-only locale data, and distinguishes earlier size measurements from current builds
 
 - 2026-11-18 **1.1.4**
     - Node.js 26, the current LTS, from the Alpine package `nodejs-current`; the image had Node.js 24.22 from the package `nodejs`

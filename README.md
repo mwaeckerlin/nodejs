@@ -1,29 +1,32 @@
-# Docker Image for Node.JS Projects
+# Node.js runtime
 
-This is the **production runtime base** for Node.JS services: use it as the **final stage** of a multi-stage build. Do the building in [mwaeckerlin/nodejs-build](https://github.com/mwaeckerlin/nodejs-build) — that image is build-only and must never run in production.
+**Run Node.js services with their required libraries and an unprivileged user.**
 
-The image does not have a shell nor a package manager, but only nodejs of the current LTS (Alpine package `nodejs-current`), its shared libraries and the English ICU data (`Intl` formats every locale like English). It is nearly the same as `gcr.io/distroless/nodejs`, but it is much smaller and therefore better (smaller attack vector):
+`mwaeckerlin/nodejs` is a production runtime base for the final stage of a multi-stage build. It contains the current Node.js LTS from Alpine's `nodejs-current` package, its shared libraries and English ICU data. It contains no shell or package manager. The application runs as `somebody` in `/app`, with `NODE_ENV=production`.
 
-```text
-gcr.io/distroless/nodejs   latest              cf46b336f659         2 weeks ago        164MB
-mwaeckerlin/nodejs         latest              3099bad50ddc        26 minutes ago       56.2MB
-```
+The English ICU data limits locale-specific formatting; `Intl` uses English formatting for other requested locales. The image is published for `linux/amd64` and `linux/arm64`.
 
-The image is published for `linux/amd64` and `linux/arm64`. The application runs as the unprivileged user `somebody` in `/app`, with `NODE_ENV=production`.
+## Image authors
 
-## Entry point
+Build the application and install its dependencies in [mwaeckerlin/nodejs-build](https://github.com/mwaeckerlin/nodejs-build), then copy the required output into the final stage on this image.
 
-The command runs by default (matches to NestJS built by [mwaeckerlin/schematics](https://github.com/mwaeckerlin/schematics)):
+### Entry point
+
+The default command runs the output of [mwaeckerlin/schematics](https://github.com/mwaeckerlin/schematics):
 
 ```text
 /usr/bin/node /app/dist/src/main
 ```
 
-`node` is the entrypoint, so if your main entry point is not in `/app/dist/src/main`, add a `CMD` with the script only, e.g.:
+`node` is the entrypoint. For another application path, set `CMD` to the script:
 
 ```Dockerfile
 CMD ["/app/dist/main"]
 ```
+
+### Image size
+
+An earlier comparison measured this image at 56.2MB and `gcr.io/distroless/nodejs:latest` at 164MB. Both tags change; their current sizes depend on the selected build and architecture.
 
 ## Development
 

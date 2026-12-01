@@ -7,11 +7,11 @@
 
 ### 1.1 Requirements Overview
 
-The author of a Node.js service builds his application in `mwaeckerlin/nodejs-build`, then starts the final stage with `FROM mwaeckerlin/nodejs` and copies `dist` and `node_modules` to `/app`. The container runs `node /app/dist/src/main` as the unprivileged user `somebody` with `NODE_ENV=production`; another entry point is a `CMD` with the script only, because `node` is the entrypoint. The image contains no shell, no package manager and no npm, and is published for amd64 and arm64 on the [image registry](#image-registry). The features are listed in [FEATURES.md](FEATURES.md).
+A Node.js image author builds the application in `mwaeckerlin/nodejs-build` and copies `dist` and the production dependencies into `/app` in a final stage on this image. The default command runs `node /app/dist/src/main` as `somebody`, with `NODE_ENV=production`. A derived image selects another script with `CMD`. This runtime contains no shell, package manager or npm, and is published for amd64 and arm64 on the [image registry](#image-registry). [FEATURES.md](FEATURES.md) lists the supported behaviour.
 
 ### 1.2 Quality Goals
 
-1. **Headless:** nothing in the image runs but `node`.
+1. **Headless:** the image contains `node` and its runtime dependencies, with no shell or package manager.
 2. **Small:** `node`, its shared libraries and the ICU data, nothing else.
 3. **Unprivileged:** the application runs as `somebody` in `/app`.
 
@@ -36,7 +36,7 @@ The author of a Node.js service builds his application in `mwaeckerlin/nodejs-bu
 
 ### 3.1 Business Context
 
-Service images name this image in their final `FROM`; the image knows nothing of them.
+Service images select this runtime base in their final `FROM`. Their application code and production dependencies remain in their own repositories.
 
 ### 3.2 Technical Context
 
@@ -156,7 +156,7 @@ The libraries are read from `ldd /usr/bin/node` at build time, so a new dependen
 
 | Scenario | Measure |
 | --- | --- |
-| An attacker reaches code execution | `tests/image-contract.sh`: no `sh`, `bash`, `busybox`, `perl` |
+| An additional interpreter is started | `tests/image-contract.sh`: no `sh`, `bash`, `busybox`, `perl` |
 | A service starts without `CMD` | `tests/config-contract.sh`: `/app/dist/src/main.js` runs as `somebody` in `/app` with `NODE_ENV=production` |
 | A service names another entry point | `tests/config-contract.sh`: `CMD ["/app/dist/main"]` runs |
 | `Intl` formats a number | `tests/config-contract.sh`: `en-US` formats `1,234.5` |
