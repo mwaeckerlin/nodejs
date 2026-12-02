@@ -35,4 +35,4 @@ npm run build
 npm test
 ```
 
-`npm test` checks the feature register ([FEATURES.md](FEATURES.md), [TESTS.md](TESTS.md)), the headless image contract and runs a small application in a child image. The architecture is described in [ARCHITECTURE.md](ARCHITECTURE.md). The image is built and published by the reusable workflow of [mwaeckerlin/scratch](https://github.com/mwaeckerlin/scratch#publishing-on-docker-hub).
+`npm test` checks the feature register ([FEATURES.md](FEATURES.md), [TESTS.md](TESTS.md)), the headless image contract and runs a small application in a child image. `npm test` does not build the image itself; it tests the image of the last `npm run build`. The architecture is described in [ARCHITECTURE.md](ARCHITECTURE.md). The image is built and published by the reusable workflow of [mwaeckerlin/scratch](https://github.com/mwaeckerlin/scratch#publishing-on-docker-hub).
